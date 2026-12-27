@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kartal: Son Gece</title>
+<meta name="claude:search" content="Kartal: Son Gece is a Turkish story-driven 3D shooter with a bodycam view and an optional third-person camera. The player fights through a rainy neon-lit street at night in three chapters, with touch or keyboard and mouse controls.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#05070b;color:#fff;font-family:"Arial Narrow",Roboto Condensed,Arial,sans-serif;touch-action:none}
+canvas{display:block}
+.hud{position:fixed;pointer-events:none;text-shadow:0 1px 4px #000}
+#blood{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(150,0,0,.85) 100%)}
+#cross{left:50%;top:50%;--g:10px}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#cross i:nth-child(1),#cross i:nth-child(2){width:2px;height:8px;left:-1px}
+#cross i:nth-child(3),#cross i:nth-child(4){width:8px;height:2px;top:-1px}
+#cross i:nth-child(1){bottom:var(--g)}#cross i:nth-child(2){top:var(--g)}#cross i:nth-child(3){right:var(--g)}#cross i:nth-child(4){left:var(--g)}
+#cross i:nth-child(5){width:2px;height:2px;left:-1px;top:-1px}
+#marker{left:50%;top:50%;opacity:0;font-size:30px;transform:translate(-50%,-50%);color:#fff}
+#marker.head{color:#ffd42d;font-size:38px}#marker.kill{color:#ff3b30;font-size:42px}
+#dmgdir{left:50%;top:50%;width:220px;height:220px;opacity:0}
+#dmgdir::before{content:"";position:absolute;left:80px;top:0;width:60px;height:14px;border-radius:50% 50% 0 0;border-top:6px solid #ff2a1a}
+#map{left:calc(12px + env(safe-area-inset-left));top:10px;border:1px solid #ffffff44;border-radius:50%}
+#objective{left:calc(154px + env(safe-area-inset-left));top:16px;font-size:16px;max-width:46vw;border-left:3px solid #ffc81e;padding-left:9px}
+#score{right:calc(58px + env(safe-area-inset-right));top:14px;font-size:22px;color:#ffc81e}
+#feed{right:calc(16px + env(safe-area-inset-right));top:52px;text-align:right;font-size:15px;color:#ffe9a8}
+#status{right:calc(18px + env(safe-area-inset-right));bottom:14px;text-align:right}
+#ammo{font-size:42px;font-weight:bold}#ammo small{font-size:20px;opacity:.7}
+#wname{font-size:13px;letter-spacing:2px;opacity:.85}
+#hp{width:190px;height:6px;background:#0008;margin-top:6px;margin-left:auto}#hpbar{height:100%;background:#eef;width:100%}
+.touch #status{right:auto;left:50%;transform:translateX(-50%);text-align:center;bottom:8px}.touch #hp{margin-right:auto}.touch #ammo{font-size:30px}
+#boss{left:50%;top:54px;transform:translateX(-50%);width:min(420px,50vw);text-align:center;font-size:14px;letter-spacing:4px;display:none}
+#boss div{height:8px;background:#0009;border:1px solid #fff5;margin-top:3px}#bossbar{height:100%;background:#c1121f}
+#sub{left:50%;bottom:92px;transform:translateX(-50%);width:min(720px,82vw);text-align:center;font-size:19px;line-height:1.35;background:#000a;padding:8px 14px;border-radius:6px;opacity:0;transition:opacity .2s}
+#sub b{color:#ffc81e}
+#title{left:0;right:0;top:22%;text-align:center;font-size:clamp(24px,5vw,46px);letter-spacing:8px;opacity:0;transition:opacity .6s}#title.show{opacity:1}
+#skip{position:fixed;right:20px;bottom:20px;z-index:4;display:none;background:#0009;color:#fff;border:1px solid #fff6;padding:10px 18px;font:inherit;font-size:16px}
+.bars{position:fixed;left:0;right:0;height:0;background:#000;transition:height .6s;pointer-events:none}
+.cine .bars{height:9vh}.cine #skip{display:block}.cine #sub{bottom:11vh}
+.cine #cross,.cine #map,.cine #status,.cine #objective,.cine #score,.cine #touch{display:none}
+#screen{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;padding:0 0 0 7vw;background:linear-gradient(90deg,#000e 0%,#000a 40%,#0000 75%)}
+#sTitle{font-size:clamp(28px,6vw,62px);letter-spacing:5px;border-bottom:4px solid #c1121f;padding-bottom:4px;max-width:90vw}
+#sText{font-size:16px;line-height:1.5;opacity:.9;max-width:520px}
+#screen button{font:inherit;font-size:18px;letter-spacing:2px;padding:11px 30px;border:0;background:#c1121f;color:#fff;cursor:pointer}
+#screen #sBtn2,#screen #sBtn3,#screen #sBtn4,#screen #quality{background:#fff2;font-size:14px;padding:8px 18px}
+#loadbox{width:260px;height:5px;background:#fff2}#load{height:100%;width:0;background:#ffc81e}
+@media (max-height:460px){#sText{font-size:13px}#screen button{padding:6px 18px!important;font-size:14px!important}#sTitle{font-size:30px!important}}
+#help{font-size:12px;opacity:.6;max-width:520px}
+#touch{position:fixed;inset:0;display:none;touch-action:none}
+.touch #touch{display:block}.touch #help{display:none}
+#joy{position:absolute;left:110px;top:calc(100% - 100px);width:120px;height:120px;margin:-60px;border:2px solid #fff8;border-radius:50%;opacity:.35;pointer-events:none}
+#knob{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#fff9}
+#touch button{position:absolute;width:58px;height:58px;border-radius:50%;border:2px solid #fff7;background:#0006;color:#fff;font:bold 11px Arial;touch-action:none}
+#touch button.on{background:#ffc81e99}
+[data-a=fire]{width:84px!important;height:84px!important;right:calc(38px + env(safe-area-inset-right));bottom:88px;background:#c1121f88!important;font-size:14px!important}
+[data-a=ads]{right:calc(134px + env(safe-area-inset-right));bottom:128px}
+[data-a=reload]{right:calc(136px + env(safe-area-inset-right));bottom:56px}
+[data-a=crouch]{right:calc(62px + env(safe-area-inset-right));bottom:14px}
+[data-a=roll]{right:calc(206px + env(safe-area-inset-right));bottom:20px}
+[data-a=nade]{right:calc(54px + env(safe-area-inset-right));bottom:184px}
+[data-a=swap]{right:calc(130px + env(safe-area-inset-right));bottom:196px}
+[data-a=pause]{width:36px!important;height:36px!important;right:calc(12px + env(safe-area-inset-right));top:9px}
+#rec{left:calc(154px + env(safe-area-inset-left));top:44px;font:bold 13px monospace;color:#fff;display:none;letter-spacing:1px}
+.rec #rec{display:block}.rec #cross i:nth-child(-n+4){display:none}.rec #cross i:nth-child(5){width:4px;height:4px;left:-2px;top:-2px;border-radius:50%;opacity:.7}
+.cine #rec{display:none}
+[data-a=knife]{right:calc(206px + env(safe-area-inset-right));bottom:92px}
+[data-a=cam]{width:48px!important;height:36px!important;border-radius:8px!important;right:calc(58px + env(safe-area-inset-right));top:44px;font-size:9px!important}
+#squad{left:calc(14px + env(safe-area-inset-left));top:150px;font-size:13px;letter-spacing:1px;display:none}
+#squad div{opacity:.55;border-left:3px solid transparent;padding-left:6px;margin-bottom:3px}#squad .on{opacity:1;border-color:#3aa0ff}
+.squad #squad{display:block}.cine #squad{display:none}
+.touch #squad{top:104px;left:calc(154px + env(safe-area-inset-left));font-size:11px}
+#touch .cmd{display:none;width:62px;height:32px;border-radius:8px;font-size:10px;top:64px;left:calc(154px + var(--i)*68px + env(safe-area-inset-left))}
+.captain #touch .cmd{display:block}
+#door{left:50%;top:64%;transform:translateX(-50%);display:none;background:#000b;border:1px solid #ffc81e;padding:9px 18px;font-size:17px;white-space:nowrap}#door b{color:#ffc81e;margin-left:6px}
+.breach #door{display:block}.touch #door{display:none}.cine #door{display:none}
+#touch .door{display:none;width:96px;height:46px;border-radius:10px;font-size:13px;left:calc(50% - 48px + var(--i)*106px);top:58%;background:#000b;border-color:#ffc81e}
+.breach #touch .door{display:block}
+#order{left:50%;top:92px;transform:translateX(-50%);display:none;background:#000a;border-left:3px solid #2ad4ff;padding:5px 14px;font-size:15px;white-space:nowrap}
+.cine #order{display:none}.touch #order{top:136px;font-size:13px}
+#rotate{display:none;position:fixed;inset:0;z-index:9;background:#000;align-items:center;justify-content:center;font-size:22px;text-align:center;padding:30px}
+@media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
+</style>
+</head>
+<body>
+<div id="blood"></div>
+<div id="cross" class="hud"><i></i><i></i><i></i><i></i><i></i></div>
+<div id="marker" class="hud">✕</div>
+<div id="dmgdir" class="hud"></div>
+<canvas id="map" class="hud" width="130" height="130"></canvas>
+<div id="objective" class="hud"></div>
+<div id="score" class="hud">0</div>
+<div id="rec" class="hud"></div>
+<div id="feed" class="hud"></div>
+<div id="squad" class="hud"></div>
+<div id="order" class="hud"></div>
+<div id="door" class="hud">KAPI: <b>3</b> Tekmeyle kır • <b>4</b> Patlayıcı • <b>5</b> Sessiz gir</div>
+<div id="boss" class="hud">KOMUTAN KORKUT<div><div id="bossbar"></div></div></div>
+<div id="status" class="hud"><div id="ammo"></div><div id="wname"></div><div id="hp"><div id="hpbar"></div></div></div>
+<div id="touch">
+  <div id="joy"><div id="knob"></div></div>
+  <button data-a="fire">ATEŞ</button><button data-a="ads">NİŞAN</button><button data-a="reload">ŞARJÖR</button>
+  <button data-a="crouch">EĞİL</button><button data-a="roll">TAKLA</button><button data-a="nade">BOMBA</button>
+  <button data-a="swap">SİLAH</button><button data-a="pause">II</button><button data-a="cam">KAMERA</button>
+  <button data-a="knife">🔪 BIÇAK</button>
+  <button class="door" data-a="kick" style="--i:-1">🦶 TEKME</button><button class="door" data-a="bomb" style="--i:0">🧨 PATLAT</button><button class="door" data-a="quiet" style="--i:1">🤫 SESSİZ</button>
+  <button class="cmd" data-a="sel" style="--i:0">SEÇ</button><button class="cmd" data-a="follow" style="--i:1">TAKİP ET</button><button class="cmd" data-a="hold" style="--i:2">DUR</button><button class="cmd" data-a="kill" style="--i:3">ONU VUR</button>
+</div>
+<div class="bars" style="top:0"></div><div class="bars" style="bottom:0"></div>
+<div id="title" class="hud"></div>
+<div id="sub" class="hud"></div>
+<button id="skip">GEÇ ▶▶</button>
+<div id="screen">
+  <div id="sTitle">KARTAL: SON GECE</div>
+  <div id="sText">Yükleniyor...</div>
+  <div id="loadbox"><div id="load"></div></div>
+  <button id="sBtn"></button><button id="sBtn2" style="display:none"></button><button id="sBtn3" style="display:none"></button><button id="sBtn4" style="display:none"></button><button id="quality" style="display:none"></button>
+  <div id="help">WASD hareket • Shift koş • Fare nişan • Sol tık ateş • Sağ tık dürbün • R şarjör • Ctrl veya C eğil / kayma • Boşluk takla • Q silah • G bomba • E bıçak • 3/4/5 kapı kır • T asker seç • Z takip et • X burada dur • F onu vur • V kamera (bodycam / 3. şahıs) • P duraklat</div>
+</div>
+<div id="rotate">📱↻<br>Oynamak için telefonu yan çevir</div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
