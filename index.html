@@ -43,7 +43,7 @@ canvas{display:block}
 #sTitle{font-size:clamp(28px,6vw,62px);letter-spacing:5px;border-bottom:4px solid #c1121f;padding-bottom:4px;max-width:90vw}
 #sText{font-size:16px;line-height:1.5;opacity:.9;max-width:520px}
 #screen button{font:inherit;font-size:18px;letter-spacing:2px;padding:11px 30px;border:0;background:#c1121f;color:#fff;cursor:pointer}
-#screen #sBtn2,#screen #sBtn3,#screen #sBtn4,#screen #quality{background:#fff2;font-size:14px;padding:8px 18px}
+#screen #sBtn2,#screen #sBtn3,#screen #sBtn4,#screen #sOnline,#screen #quality{background:#fff2;font-size:14px;padding:8px 18px}
 #loadbox{width:260px;height:5px;background:#fff2}#load{height:100%;width:0;background:#ffc81e}
 @media (max-height:460px){#sText{font-size:13px}#screen button{padding:6px 18px!important;font-size:14px!important}#sTitle{font-size:30px!important}}
 #help{font-size:12px;opacity:.6;max-width:520px}
@@ -78,6 +78,12 @@ canvas{display:block}
 .breach #touch .door{display:block}
 #order{left:50%;top:92px;transform:translateX(-50%);display:none;background:#000a;border-left:3px solid #2ad4ff;padding:5px 14px;font-size:15px;white-space:nowrap}
 .cine #order{display:none}.touch #order{top:136px;font-size:13px}
+#online{position:fixed;inset:0;z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#05070bf0;overflow:auto;padding:10px}
+#online h2{letter-spacing:5px;border-bottom:3px solid #c1121f}
+#online input{-webkit-user-select:text;user-select:text;font:18px Arial;padding:8px 12px;width:260px;text-align:center;background:#fff1;border:1px solid #fff5;color:#fff;touch-action:auto}
+#online button{font:inherit;font-size:16px;letter-spacing:2px;padding:8px 30px;border:0;background:#c1121f;color:#fff;width:260px;cursor:pointer}
+#online #oBack{background:#fff2}#oStatus{font-size:14px;max-width:420px;text-align:center;min-height:36px;color:#ffc81e}
+.pvp #squad,.pvp #score{display:none}
 #rotate{display:none;position:fixed;inset:0;z-index:9;background:#000;align-items:center;justify-content:center;font-size:22px;text-align:center;padding:30px}
 @media (orientation:portrait) and (pointer:coarse){#rotate{display:flex}}
 </style>
@@ -114,10 +120,20 @@ canvas{display:block}
   <div id="sTitle">KARTAL: SON GECE</div>
   <div id="sText">Yükleniyor...</div>
   <div id="loadbox"><div id="load"></div></div>
-  <button id="sBtn"></button><button id="sBtn2" style="display:none"></button><button id="sBtn3" style="display:none"></button><button id="sBtn4" style="display:none"></button><button id="quality" style="display:none"></button>
+  <button id="sBtn"></button><button id="sBtn2" style="display:none"></button><button id="sBtn3" style="display:none"></button><button id="sBtn4" style="display:none"></button><button id="sOnline" style="display:none">⚔ ONLINE 1v1</button><button id="quality" style="display:none"></button>
   <div id="help">WASD hareket • Shift koş • Fare nişan • Sol tık ateş • Sağ tık dürbün • R şarjör • Ctrl veya C eğil / kayma • Boşluk takla • Q silah • G bomba • E bıçak • 3/4/5 kapı kır • T asker seç • Z takip et • X burada dur • F onu vur • V kamera (bodycam / 3. şahıs) • P duraklat</div>
 </div>
+<div id="online">
+  <h2>ONLINE 1v1</h2>
+  <input id="oName" maxlength="16" placeholder="Senin adın" autocomplete="off">
+  <button id="oHost">ODA KUR</button>
+  <input id="oFriend" maxlength="16" placeholder="Arkadaşının oda adı" autocomplete="off">
+  <button id="oJoin">KATIL</button>
+  <p id="oStatus"></p>
+  <button id="oBack">GERİ</button>
+</div>
 <div id="rotate">📱↻<br>Oynamak için telefonu yan çevir</div>
+<script src="lib/peerjs.min.js"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/addons/"}}</script>
 <script type="module" src="js/game.js"></script>
 </body>
