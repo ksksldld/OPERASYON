@@ -4,7 +4,7 @@ export function initAudio() {
   if (ctx) { ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
   const out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
-  master = ctx.createBiquadFilter(); master.type = 'lowshelf'; master.frequency.value = 220; master.gain.value = 9; master.connect(out);
+  master = ctx.createBiquadFilter(); master.type = 'lowshelf'; master.frequency.value = 260; master.gain.value = 14; master.connect(out);
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // sürekli yağmur
@@ -52,7 +52,7 @@ export const sfx = {
 export function speak(text, pitch = 1, rate = 1.05, queue = false) {
   const s = window.speechSynthesis; if (!s) return;
   if (!queue) s.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.pitch = Math.max(.1, pitch * .5); u.rate = rate * .92;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.pitch = Math.max(.1, pitch * .15); u.rate = rate * .85;
   const tr = s.getVoices().filter(v => v.lang.startsWith('tr'));
   const v = tr.find(v => /tolga|ahmet|erkek|\bmale/i.test(v.name)) || tr[0]; if (v) u.voice = v;
   s.speak(u);
