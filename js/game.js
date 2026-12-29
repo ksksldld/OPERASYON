@@ -918,7 +918,7 @@ function updateDoor(dt) {
 }
 
 
-const queue = []; let wave = 0, hold = 0, intel = 0;
+const queue = []; let wave = 0, hold = 0;
 function spot(z, c, alert = false) {
   const p = V();
   for (let t = 0; t < 30; t++) {
@@ -953,7 +953,6 @@ function fillQueue() {
     const e = new Enemy(s.x, s.z, s); collide(e.pos); enemies.push(e); alive++;
   }
 }
-const INTEL = [V(-2, 0, 40), V(3, 0, 76), V(0, 0, 116)];
 function freeSpot(x, z) {
   for (let i = 0; i < 80; i++) {
     const px = x + (i % 2 ? 1 : -1) * Math.ceil(i / 2) % 14 * .5, pz = z - (i / 28 | 0) * 1.5;
@@ -992,10 +991,9 @@ function updateMission(dt, c) {
   if (stage === 0) {
     squadObj(`${c.obj}  (${left} kaldı)`);
     if (left > 0) return;
-    stage = 1; intel = 0; hold = 0;
+    stage = 1; hold = 0;
     if (c.type === 'rehine') setMarker(brother.root.position.clone().add(V(0, 0, -1)), 'Rehineye ulaş');
     else if (c.type === 'bomba') setMarker(V(0, 0, 112), 'Bombanın yanında bekleyip imha et');
-    else if (c.type === 'istihbarat') setMarker(INTEL[0], 'İstihbaratı topla (0/3)');
     else complete();
   } else if (stage === 1) {
     const near = player.pos.distanceTo(marker.position) < 2.4;
@@ -1003,8 +1001,7 @@ function updateMission(dt, c) {
       hold = near ? hold + dt : 0; squadObj(near ? `İmha ediliyor... %${Math.min(100, hold / 3 * 100 | 0)}` : 'Bombanın yanında bekleyip imha et');
       if (hold >= 3) complete();
     } else if (near) {
-      if (c.type === 'istihbarat' && ++intel < 3) { sfx.pickup(); setMarker(INTEL[intel], `İstihbaratı topla (${intel}/3)`); }
-      else complete();
+      complete();
     }
   }
 }

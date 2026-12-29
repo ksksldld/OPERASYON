@@ -3,7 +3,8 @@ let ctx, master, noise;
 export function initAudio() {
   if (ctx) { ctx.resume(); return; }
   ctx = new (window.AudioContext || window.webkitAudioContext)();
-  master = ctx.createDynamicsCompressor(); master.connect(ctx.destination);
+  const out = ctx.createDynamicsCompressor(); out.connect(ctx.destination);
+  master = ctx.createBiquadFilter(); master.type = 'lowshelf'; master.frequency.value = 220; master.gain.value = 9; master.connect(out);
   noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   // sürekli yağmur
@@ -32,8 +33,8 @@ function tone(f0, f1, dur, vol, type = 'sine', delay = 0) {
 }
 
 export const sfx = {
-  rifle() { burst(.16, .85, 'lowpass', 3800); burst(.45, .16, 'bandpass', 700, .02); tone(150, 45, .12, .6, 'triangle'); },
-  pistol() { burst(.12, .8, 'lowpass', 5200); burst(.35, .14, 'bandpass', 900, .02); tone(220, 60, .09, .5, 'triangle'); },
+  rifle() { burst(.18, .85, 'lowpass', 2400); burst(.5, .18, 'bandpass', 420, .02); tone(105, 32, .16, .75, 'triangle'); },
+  pistol() { burst(.15, .85, 'lowpass', 3000); burst(.42, .17, 'bandpass', 520, .02); tone(140, 38, .14, .7, 'triangle'); },
   enemy(dist) { const v = Math.max(.05, .5 - dist * .012); burst(.14, v, 'lowpass', 2000); tone(120, 40, .1, v * .5, 'triangle'); },
   empty() { tone(1800, 1200, .03, .15, 'square'); },
   reload() { tone(900, 500, .05, .2, 'square', .15); burst(.08, .3, 'highpass', 2500, .2); tone(700, 1300, .05, .2, 'square', 1.1); burst(.1, .35, 'highpass', 2000, 1.4); },
@@ -51,8 +52,9 @@ export const sfx = {
 export function speak(text, pitch = 1, rate = 1.05, queue = false) {
   const s = window.speechSynthesis; if (!s) return;
   if (!queue) s.cancel();
-  const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.pitch = pitch; u.rate = rate;
-  const v = s.getVoices().find(v => v.lang.startsWith('tr')); if (v) u.voice = v;
+  const u = new SpeechSynthesisUtterance(text); u.lang = 'tr-TR'; u.pitch = Math.max(.1, pitch * .5); u.rate = rate * .92;
+  const tr = s.getVoices().filter(v => v.lang.startsWith('tr'));
+  const v = tr.find(v => /tolga|ahmet|erkek|\bmale/i.test(v.name)) || tr[0]; if (v) u.voice = v;
   s.speak(u);
 }
 export const hush = () => window.speechSynthesis?.cancel();

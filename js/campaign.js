@@ -5,14 +5,12 @@ const PLACES = {
   orman: ['Sisli Orman', 'Çam Sırtı', 'Kör Dere', 'Yeşil Tuzak'], liman: ['Eski Liman', 'Konteyner Sahası', 'Kara Rıhtım', 'Tersane'],
   harabe: ['Yıkık Şehir', 'Sessiz Mahalle', 'Kül Meydanı', 'Harap Çarşı'],
 };
-const TYPES = ['temizle', 'rehine', 'istihbarat', 'bomba', 'savun', 'hvt'];
 const TIMES = ['gunduz', 'aksam', 'gece'];
 const NAMES = ['Kasap', 'Çakal', 'Engerek', 'Demirci', 'Gölge', 'Sırtlan', 'Kobra', 'Hayalet'];
 
 const OBJ = {
   temizle: 'Bölgeyi teröristlerden temizle',
   rehine: 'Teröristleri indir, rehineyi kurtar',
-  istihbarat: 'Bölgeyi temizle, 3 istihbaratı topla',
   bomba: 'Bölgeyi temizle, bombayı imha et',
   savun: 'Mevzini savun',
   hvt: 'Hedefteki elebaşını etkisiz hale getir',
@@ -20,7 +18,6 @@ const OBJ = {
 const BRIEF = {
   temizle: p => `${p} bölgesinde silahlı bir grup tespit edildi. Sivil yok. Temizleyin.`,
   rehine: p => `${p} bölgesinde bir sivil rehin tutuluyor. Onu sağ çıkaracağız.`,
-  istihbarat: p => `${p} bölgesinde Kara Akrep'in planları var. Üç dosyayı da alın.`,
   bomba: p => `${p} bölgesine bomba kurmuşlar. Koruyanları indirin, düzeneği imha edin.`,
   savun: p => `${p} mevzimize saldırı geliyor. Dalgalar bitene kadar dayanın.`,
   hvt: p => `${p} bölgesinde Kara Akrep'in elebaşlarından biri saklanıyor. Kaçmasın.`,
@@ -41,8 +38,9 @@ export const rank = n => n >= CAPTAIN ? 'YÜZBAŞI' : n >= 35 ? 'ÜSTEĞMEN' : n
 
 export function mission(n) {
   const raid = n % 2 === 1; // bir dışarıda, bir kapalı binada
-  let type = n === 4 ? 'temizle' : n === 100 || n % 10 === 0 ? 'hvt' : TYPES[(n - 4) % 5];
-  if (raid && type === 'savun') type = 'temizle';
+  // dışarıda ve içeride görev türleri ayrı ayrı sırayla döner (binada savunma görevi yok)
+  const i = (n - 4) >> 1;
+  const type = n === 4 ? 'temizle' : n === 100 || n % 10 === 0 ? 'hvt' : raid ? ['rehine', 'bomba', 'temizle'][i % 3] : ['temizle', 'bomba', 'savun', 'rehine'][i % 4];
   const op = (n - 4) >> 1; // dış operasyon sırası: her seferinde farklı arazi
   const biome = BIOMES[op % BIOMES.length], time = TIMES[(op + (op / 5 | 0)) % TIMES.length];
   const place = PLACES[biome][(op / 5 | 0) % 4];
